@@ -397,3 +397,209 @@ a {
     height: 460px;
   }
 }
+
+/* =========================================
+   Family representative controls
+   ========================================= */
+
+.representative-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 150px;
+  max-width: 100%;
+}
+
+.control-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.control-group select {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  font-size: 14px;
+  color: #1e293b;
+  max-width: 100%;
+}
+
+.control-group small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+#single-model-controls {
+  flex: 1;
+  min-width: 0;
+}
+
+.model-navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#model-select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: 500px;
+}
+
+#multiple-model-controls {
+  width: 100%;
+}
+
+#multiple-model-select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.representative-controls button,
+#download-representative {
+  padding: 9px 14px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.representative-controls button:hover,
+#download-representative:hover {
+  background: #e2e8f0;
+}
+
+.representative-controls button:disabled,
+#download-representative:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.viewer-status {
+  padding: 8px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+#family-model-count {
+  color: #64748b;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.representative-information {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.representative-information h3 {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+#current-model-id {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* =========================================
+   pLDDT confidence legend
+   ========================================= */
+
+.confidence-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 14px;
+  margin-top: 12px;
+  background: #f8fafc;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.confidence-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.confidence-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.representative-controls [hidden],
+.confidence-legend[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 700px) {
+
+  .representative-controls {
+    flex-direction: column;
+  }
+
+  .control-group {
+    width: 100%;
+  }
+
+  .model-navigation {
+    flex-wrap: wrap;
+  }
+
+  #model-select {
+    max-width: 100%;
+  }
+}
+
+/* External Rfam family link */
+
+.rfam-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.rfam-external-link:hover {
+  color: #2563eb;
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.rfam-external-link span {
+  font-size: 14px;
+}

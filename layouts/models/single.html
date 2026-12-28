@@ -11,7 +11,7 @@
       Find on Rfam <span aria-hidden="true">↗</span>
     </a>
     <p class="model-name">
-      RNA 3D folding propensity models
+      Predicted RNA structures from AlphaFold 3 and Nucleo
     </p>
     <p id="family-model-count">Loading AlphaFold 3 representatives…</p>
   </div>
@@ -81,7 +81,9 @@
          data-pdb-url="{{ .Params.pdb_file }}"
          data-nucleo-url="{{ printf "pdb_nucleo/%s.pdb.gz" .Params.rfam_id | relURL }}"
          data-reference-id="{{ .Params.pdb_id }}"
-         data-rfam-id="{{ .Params.rfam_id }}"></div>
+         data-rfam-id="{{ .Params.rfam_id }}"
+         data-metadata-base="{{ "metadata/" | relURL }}"
+         data-metadata-module="{{ "js/rfam_metadata.mjs" | relURL }}?v=metadata-3"></div>
 
     <aside id="representative-sidebar" class="representative-sidebar" hidden>
       <h3>Representatives</h3>
@@ -125,104 +127,27 @@
     <small>AF3 only; Nucleo confidence is not interpreted here.</small>
   </div>
 
-  <div class="representative-information">
-    <h3>Currently displayed</h3>
-    <table class="metadata-table">
-      <tbody>
-        <tr><th>Prediction method</th><td id="current-method">—</td></tr>
-        <tr><th>Representative</th><td id="current-model-number">—</td></tr>
-        <tr><th>Sequence identifier</th><td id="current-model-id">—</td></tr>
-        <tr><th>RNA length</th><td id="current-model-length">—</td></tr>
-      </tbody>
-    </table>
-    <div id="pair-statistics" hidden>
-      <h3>AF3–Nucleo comparison</h3>
-      <div class="comparison-metrics">
-        <div><small>C4′ RMSD</small><strong id="pair-rmsd">—</strong></div>
-        <div><small>Corresponding C4′ atoms</small><strong id="pair-aligned">—</strong></div>
-        <div><small>Coverage (AF3 / Nucleo)</small><strong id="pair-coverage">—</strong></div>
-      </div>
-      <p class="alignment-note">Rigid-body least-squares fit with AF3 as the reference. RMSD measures agreement, not prediction accuracy.</p>
+  <div id="pair-statistics" class="representative-information" hidden>
+    <h3>AF3–Nucleo comparison</h3>
+    <div class="comparison-metrics">
+      <div><small>C4′ RMSD</small><strong id="pair-rmsd">—</strong></div>
+      <div><small>Corresponding C4′ atoms</small><strong id="pair-aligned">—</strong></div>
+      <div><small>Coverage (AF3 / Nucleo)</small><strong id="pair-coverage">—</strong></div>
     </div>
+    <p class="alignment-note">Rigid-body least-squares fit with AF3 as the reference. RMSD measures agreement, not prediction accuracy.</p>
   </div>
 </section>
 
-<!-- Existing metadata -->
-
-<section class="metadata-section">
-
-  <h2>AlphaFold 3 reference model metadata</h2>
-
-  <p class="metadata-note">
-    These existing values describe the original AlphaFold 3 reference model only,
-    not other AF3 models or Nucleo predictions.
-  </p>
-
-  <table class="metadata-table">
-    <tbody>
-
-      <tr>
-        <th>Rfam family</th>
-        <td>{{ .Params.rfam_id }}</td>
-      </tr>
-
-      {{ with .Params.pdb_id }}
-      <tr>
-        <th>Reference model ID</th>
-        <td>{{ . }}</td>
-      </tr>
-      {{ end }}
-
-      {{ with .Params.in_pdb }}
-      <tr>
-        <th>In PDB</th>
-        <td>{{ . }}</td>
-      </tr>
-      {{ end }}
-
-      {{ if isset .Params "three_dfp" }}
-      <tr>
-        <th>3DFP</th>
-        <td>{{ .Params.three_dfp }}</td>
-      </tr>
-      {{ end }}
-
-      {{ if isset .Params "ptm" }}
-      <tr>
-        <th>pTM</th>
-        <td>{{ .Params.ptm }}</td>
-      </tr>
-      {{ end }}
-
-      {{ if isset .Params "tm_similarity" }}
-      <tr>
-        <th>TM-similarity</th>
-        <td>{{ .Params.tm_similarity }}</td>
-      </tr>
-      {{ end }}
-
-      {{ with .Params.length }}
-      <tr>
-        <th>Length</th>
-        <td>{{ . }} nt</td>
-      </tr>
-      {{ end }}
-
-      <tr>
-        <th>AF3 family PDB file</th>
-        <td><code>{{ .Params.pdb_file }}</code></td>
-      </tr>
-
-    </tbody>
-  </table>
-
-  <p class="metadata-note">
-    <strong>3DFP</strong> means
-    <strong>3D Folding Propensity</strong>.
-  </p>
-
+<!-- Dynamic metadata: one family JSON, selected RNA(s) follow the viewer. -->
+<section class="metadata-section computed-metadata" id="rna-metadata" aria-label="Selected RNA metadata">
+  <h2>Selected RNA metadata</h2>
+  <p class="metadata-note">Loading RNA metadata…</p>
+</section>
+<section class="metadata-section computed-metadata" id="family-metadata" aria-label="Family metadata">
+  <h2>Family metadata</h2>
+  <p class="metadata-note">Loading family metadata…</p>
 </section>
 
-<script src="{{ "js/viewer.js" | relURL }}?v=af3-nucleo-1"></script>
+<script src="{{ "js/viewer.js" | relURL }}?v=af3-nucleo-metadata-2"></script>
 
 {{ end }}

@@ -2,7 +2,7 @@ const searchInput = document.getElementById("searchInput");
 const searchResults = document.getElementById("searchResults");
 let models = [];
 
-fetch("/data/models.json")
+fetch("/data/models.json", { cache: "no-cache" })
   .then(response => {
     if (!response.ok) throw new Error("Could not load models.json");
     return response.json();

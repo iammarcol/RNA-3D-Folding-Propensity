@@ -1,0 +1,19 @@
+/* Additive styles for Mol1. Keep the existing site stylesheet. */
+.mol1-download { background: #0f8b65; }
+.mol1-download:hover { background: #087354; }
+.mol1-swatch { background: #0f8b65; }
+.method-tabs button[data-method="Mol1"][aria-pressed="true"] { color: #0f7657; border-color: #b6e4d5; }
+.method-table-scroll { width: 100%; overflow-x: auto; }
+.method-comparison-table th { width: auto; }
+.method-comparison-table { min-width: 470px; }
+#pair-statistics .method-comparison-table td { font-variant-numeric: tabular-nums; }
+#structure-explorer [hidden] { display: none !important; }
+
+.boltz2-download, .boltz2-swatch { background: #8b5cf6; }
+.opendde-download, .opendde-swatch { background: #db2777; }
+.boltz2-download:hover { background: #7042cc; }
+.opendde-download:hover { background: #b91c63; }
+.method-tabs button[data-method="Boltz2"][aria-pressed="true"] { color:#7042cc; border-color:#d8b4fe; }
+.method-tabs button[data-method="OpenDDE v2"][aria-pressed="true"] { color:#b91c63; border-color:#fbcfe8; }
+.method-tabs, .method-legend, .family-downloads { flex-wrap:wrap; }
+.method-comparison-table { min-width:690px; }

@@ -1,33 +1,34 @@
 {{ define "main" }}
-
 <section class="page-header">
-  <h1>RNA Models</h1>
+  <h1>RNA Families</h1>
   <p>Browse all available Rfam-family RNA model entries.</p>
 </section>
-
 <section class="model-sort-section">
   <div class="sort-controls">
     <label for="sortMetric">Sort by</label>
-
     <select id="sortMetric">
-      <option value="rfam_id">Rfam family</option>
-      <option value="three_dfp" selected>3DFP</option>
-      <option value="ptm">pTM</option>
-      <option value="tm_similarity">TM-similarity</option>
-      <option value="length">Length</option>
+      <option value="rfam_id" selected>Rfam family</option>
+      <option value="af3_models">Number of AF3 representatives</option>
+      <option value="nucleo_models">Number of Nucleo representatives</option>
+      <option value="mol1_models">Number of Mol1 representatives</option>
+      <option value="boltz2_models">Number of Boltz2 representatives</option>
+      <option value="opendde_v2_models">Number of OpenDDE v2 representatives</option>
+      <option value="af3_ptm_mean">AF3 mean pTM</option>
+      <option value="nucleo_ptm_mean">Nucleo mean pTM</option>
+      <option value="mol1_ptm_mean">Mol1 mean pTM (seed 1)</option>
+      <option value="boltz2_ptm_mean">Boltz2 mean pTM (seed 1)</option>
+      <option value="opendde_v2_ptm_mean">OpenDDE v2 mean pTM (seed 1)</option>
+      <option value="af3_tm_mean">AF3 mean within-family TM-score</option>
+      <option value="nucleo_tm_mean">Nucleo mean within-family TM-score</option>
+      <option value="af3_nucleo_tm_mean">Mean AF3–Nucleo TM-score</option>
     </select>
-
     <select id="sortDirection">
       <option value="desc">Decreasing</option>
-      <option value="asc">Increasing</option>
+      <option value="asc" selected>Increasing</option>
     </select>
   </div>
-
   <p id="modelCount" class="model-count"></p>
 </section>
-
 <section id="modelGrid" class="model-grid"></section>
-
-<script src="/js/models-list.js"></script>
-
+<script src="{{ "js/models-list.js" | relURL }}?v=five-methods-1"></script>
 {{ end }}

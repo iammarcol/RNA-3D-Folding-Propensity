@@ -57,158 +57,96 @@ function reset(container, heading) {
 // Use the site's existing native-table styles; no changes to the site theme.
 function addComparisonTable(container, rows) {
   const table = element("table");
-  table.className = "metadata-table";
-  const thead = element("thead");
-  const header = element("tr");
-  for (const label of ["Metric", "AF3", "Nucleo"]) {
-    const th = element("th", label);
-    th.scope = "col";
-    header.append(th);
+  table.className = "metadata-table method-comparison-table";
+  const scroll = element("div"); scroll.className = "method-table-scroll";
+  const thead = element("thead"), header = element("tr");
+  for (const label of ["Metric", "AF3", "Nucleo", "Mol1", "Boltz2", "OpenDDE v2"]) {
+    const th = element("th", label); th.scope = "col"; header.append(th);
   }
-  thead.append(header);
-  table.append(thead);
+  thead.append(header); table.append(thead);
   const tbody = element("tbody");
-  for (const [label, af3, nucleo] of rows) {
-    const tr = element("tr");
-    const th = element("th", label);
-    th.scope = "row";
-    tr.append(th);
-    if (nucleo === undefined) {
-      const td = element("td", af3);
-      td.colSpan = 2;
-      tr.append(td);
-    } else {
-      tr.append(element("td", af3), element("td", nucleo));
-    }
+  for (const [label, ...values] of rows) {
+    const tr = element("tr"), th = element("th", label); th.scope = "row"; tr.append(th);
+    if (values.length === 1) {
+      const td = element("td", values[0]); td.colSpan = 5; tr.append(td);
+    } else for (const v of values) tr.append(element("td", v ?? missing));
     tbody.append(tr);
   }
-  table.append(tbody);
-  container.append(table);
+  table.append(tbody); scroll.append(table); container.append(scroll);
 }
+const range = values => Array.isArray(values) && values.every(v => Number.isFinite(v))
+  ? values[0] === values[1] ? length(values[0]) : values.join("–") + " nt" : missing;
+const fraction = (a,b) => Number.isFinite(a) && Number.isFinite(b) ? count(a) + " / " + count(b) : missing;
 
+const newMethods = [["mol1","Mol1"],["boltz2","Boltz2"],["opendde_v2","OpenDDE v2"]];
+const allKeys = ["af3","nucleo",...newMethods.map(([key])=>key)];
 function showFamily(container, metadata) {
   reset(container, "Family metadata");
-  const f = metadata.family;
+  const f = metadata.family, summaries = newMethods.map(([key])=>metadata[key]?.summary || {});
+  const models = metadata.structure_counts || {}, lengths = metadata.structure_length_ranges || {};
   addComparisonTable(container, [
-    ["Mean within-family TM-score", score(f.AF3_TM_mean), score(f.Nucleo_TM_mean)],
-    ["TM-score standard deviation", score(f.AF3_TM_sd), score(f.Nucleo_TM_sd)],
-    ["Mean AF3–Nucleo TM-score", score(f.AF3_Nucleo_TM_mean)],
-    ["Direct comparisons (matched RNAs)", f.N_AF3_Nucleo_TM_expected > 0
-      ? count(f.N_AF3_Nucleo_TM_success) + " / " + count(f.N_AF3_Nucleo_TM_expected)
-      : missing],
-    ["Mean pTM (confidence)", score(f.AF3_pTM_mean), score(f.Nucleo_pTM_mean)],
-    ["Mean RNA length", length(f.AF3_mean_length), length(f.Nucleo_mean_length)],
-    ["Selected representatives", count(f.N_selected_AF3), count(f.N_selected_Nucleo)],
-    ["Matched RNAs", count(f.N_matched_RNAs)],
-    ["Common successful pairs / expected", count(f.N_common_TM_success) + " / " + count(f.N_expected_pairs)],
-    ["Mean sequence identity", pct(f.Mean_sequence_identity)],
-    ["Pairs with sequence identity", count(f.N_sequence_identity_pairs)],
+    ["Structural representatives", count(models.af3 ?? f.N_selected_AF3), count(models.nucleo ?? f.N_selected_Nucleo), ...newMethods.map(([key],i)=>count(models[key] ?? summaries[i].number_of_models))],
+    ["Modeled RNA length", ...allKeys.map(key=>range(lengths[key]))],
+    ["Mean pTM", score(f.AF3_pTM_mean), score(f.Nucleo_pTM_mean), ...summaries.map(m=>score(m.ptm_mean))],
+    ["Mean within-family TM-score", score(f.AF3_TM_mean), score(f.Nucleo_TM_mean), ...summaries.map(()=>missing)],
+    ["TM-score standard deviation", score(f.AF3_TM_sd), score(f.Nucleo_TM_sd), ...summaries.map(()=>missing)],
+    ["Mean RNA length", length(f.AF3_mean_length), length(f.Nucleo_mean_length), ...summaries.map(m=>length(m.mean_length))],
+    ["AF3–Nucleo mean TM-score", score(f.AF3_Nucleo_TM_mean)],
+    ["Mean sequence identity", pct(f.Mean_sequence_identity)]
   ]);
-  note(container,
-    "Within-family TM compares different RNAs within each method. Mean AF3–Nucleo TM "
-    + "compares the two predictions of the same RNA, averaged over successful direct comparisons "
-    + "in the original matched RNA subset. Mean pTM and mean length use that matched subset. — = not available.");
-  if (f.In_original_family_metadata === false) {
-    note(container, "Original family-level metadata is unavailable; individual direct comparisons may still be available.");
+  note(container,"AF3 and Nucleo means retain the original matched-RNA analysis. Mol1, Boltz2 and OpenDDE v2 pTM means use available seed-1 scores. TM-scores for these three methods have not been supplied. — = not available.");
+}
+
+function toIds(selected) {
+  return (Array.isArray(selected) ? selected : [selected]).map(item => typeof item === "string" ? {id:item} : item)
+    .filter(item => typeof item?.id === "string" && item.id.trim() && item.id !== missing);
+}
+
+export function selectionGroups(metadata, selected) {
+  const groups = new Map();
+  for (const item of toIds(selected)) {
+    const normalized = normalizeRnaId(item.id), row = resolveRna(metadata, item.id);
+    const key = row?.RNA_key || normalized;
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key,{id:key,row,extra:{},shown:[]});
+    const group = groups.get(key);group.shown.push(item);
+    for (const [slug] of newMethods) {
+      const byId = metadata[slug]?.representatives || {};
+      const candidate = byId[normalizeRnaId(key)] || byId[normalized];
+      if (candidate) group.extra[slug]=candidate;
+    }
   }
-  if (f.N_expected_pairs === 0) {
-    note(container, "There are no expected within-family pairs in the matched subset.");
-  } else if (f.N_common_TM_success < f.N_expected_pairs) {
-    note(container, "Only the common successful pairs contribute to the displayed TM-scores.");
-  }
-  if (f.N_common_TM_success === 1) {
-    note(container, "One pair supplies the mean TM-score; its sample standard deviation is undefined.");
-  }
-  if (f.N_sequence_identity_conflicts > 0) {
-    note(container, count(f.N_sequence_identity_conflicts)
-      + " common pair(s) with conflicting sequence identities were excluded from the identity mean.");
-  }
-  if (f.Eligible === false) {
-    note(container, "Not included in the original filtered family analysis. Available scores are still shown.");
-  }
+  return [...groups.values()];
 }
 
 function showSelection(container, metadata, ids) {
   reset(container, "Selected RNA metadata");
-  if (ids.length === 0) {
-    note(container, "Select an RNA representative to view its metadata.");
-    return;
-  }
-  const seen = new Set();
-  const resolved = [];
-  const unavailable = [];
-  for (const id of ids) {
-    const row = resolveRna(metadata, id);
-    if (!row) {
-      const key = "missing:" + (normalizeRnaId(id) ?? id);
-      if (!seen.has(key)) {
-        unavailable.push(id);
-        seen.add(key);
-      }
-    } else if (!seen.has(row.RNA_key)) {
-      seen.add(row.RNA_key);
-      resolved.push({id, row});
-    }
-  }
-
-  // In ensemble views, keep the page compact even for many representatives.
-  const multiple = resolved.length + unavailable.length > 1;
-  if (multiple) {
-    note(container, resolved.length + " of " + (resolved.length + unavailable.length)
-      + " distinct displayed identifiers have RNA metadata. Expand an RNA to inspect its scores.");
-  }
-
-  for (const {id, row} of resolved) {
-    let target = container;
-    if (multiple) {
-      target = element("details");
-      target.className = "rna-metadata-detail";
-      target.append(element("summary", id));
-      container.append(target);
+  const groups=selectionGroups(metadata,ids);
+  if (!groups.length) { note(container,"Select an RNA representative to view its metadata.");return; }
+  if (groups.length>1) note(container,groups.length+" distinct displayed RNAs. Expand an RNA to inspect its scores.");
+  for (const g of groups) {
+    const r=g.row||{}, extra=newMethods.map(([key,name])=>({name,...g.extra[key]}));
+    let target=container;
+    if (groups.length>1) {
+      target=element("details");target.className="rna-metadata-detail";target.append(element("summary",g.id));container.append(target);
     } else {
-      const heading = element("p", id);
-      heading.className = "rna-metadata-id";
-      container.append(heading);
+      const heading=element("p",g.id);heading.className="rna-metadata-id";container.append(heading);
     }
-
-    addComparisonTable(target, [
-      ["pTM (confidence)", score(row.AF3_pTM), score(row.Nucleo_pTM)],
-      ["Mean within-family TM-score", score(row.AF3_mean_TM_to_family), score(row.Nucleo_mean_TM_to_family)],
-      ["AF3–Nucleo TM-score", score(row.TM_AF3_Nucleo_avg)],
-      ["RNA length", length(row.AF3_Length ?? row.Cross_AF3_Length), length(row.Nucleo_Length ?? row.Cross_Nucleo_Length)],
-      ["Pair representatives", count(row.N_common_TM_peers)],
+    const aLen=r.AF3_Length ?? r.Cross_AF3_Length, nLen=r.Nucleo_Length ?? r.Cross_Nucleo_Length;
+    const incompatible=(method,len)=>g.shown.some(s=>s.method===method && s.length!=null && len!=null && s.length!==len);
+    const okA=!incompatible("AF3",aLen), okN=!incompatible("Nucleo",nLen);
+    const actual=(method,expected)=>g.shown.find(s=>s.method===method)?.length ?? expected;
+    addComparisonTable(target,[
+      ["RNA length",length(actual("AF3",aLen)),length(actual("Nucleo",nLen)),...extra.map(m=>length(actual(m.name,m.length)))],
+      ["pTM",score(okA?r.AF3_pTM:null),score(okN?r.Nucleo_pTM:null),...extra.map(m=>score(!incompatible(m.name,m.length)?m.ptm:null))],
+      ["Mean pLDDT",missing,missing,...extra.map(m=>score(!incompatible(m.name,m.length)?m.mean_plddt:null))],
+      ["Mean within-family TM-score",score(okA?r.AF3_mean_TM_to_family:null),score(okN?r.Nucleo_mean_TM_to_family:null),...extra.map(()=>missing)],
+      ["AF3–Nucleo TM-score",score(okA&&okN?r.TM_AF3_Nucleo_avg:null)]
     ]);
-    if (row.N_common_TM_peers === 0) {
-      note(target, "No successful common comparisons are available for this RNA.");
-    }
-    if (row.In_original_RNA_metadata === false) {
-      note(target, "Original confidence and within-family metadata are unavailable for this RNA; its direct score is shown.");
-    } else if (row.Matched_all === false) {
-      note(target, "This RNA is not in the fully matched family comparison subset; available individual scores are shown.");
-    }
-    if (typeof row.Cross_TM_status === "string" && row.Cross_TM_status.startsWith("length_conflict")) {
-      note(target, "Direct AF3–Nucleo TM-score not merged because model lengths differ from the original metadata.");
-    }
-    if (row.AF3_Length != null && row.Nucleo_Length != null && row.Length_match === false) {
-      note(target, "The model lengths differ.");
-    }
+    if (!okA||!okN||extra.some(m=>incompatible(m.name,m.length))) note(target,"Modeled length conflicts with stored metadata; affected scores are withheld.");
+    if (!g.row&&!Object.keys(g.extra).length) note(target,"No unambiguous score metadata found for this RNA.");
   }
-  for (const id of unavailable) {
-    const p = element("p", "No unambiguous RNA metadata found for " + id + ".");
-    p.className = "metadata-note rna-metadata-id";
-    container.append(p);
-  }
-  if (resolved.length > 0) {
-    note(container, "pTM estimates model confidence. Mean within-family TM-score measures structural consistency within each method. "
-      + "AF3–Nucleo TM-score measures agreement between the two predictions of this RNA. "
-      + "Pair representatives counts the other RNAs successfully compared with this RNA in both methods. — = not available.");
-  }
-}
-
-function toIds(selectedIds) {
-  const ids = Array.isArray(selectedIds) ? selectedIds : [selectedIds];
-  return ids.filter(id => typeof id === "string" && id.trim() && id.trim() !== missing)
-    .map(id => id.trim());
+  note(container,"Columns identify predictions of the same selected RNA. pTM estimates confidence; TM-score measures structural agreement, not accuracy. Mol1, Boltz2 and OpenDDE v2 scores use the best sample from seed 1. — = not available.");
 }
 
 /**

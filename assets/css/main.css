@@ -516,12 +516,6 @@ a {
   margin-bottom: 14px;
 }
 
-#current-model-id {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  font-family: monospace;
-  font-size: 12px;
-}
 
 /* =========================================
    pLDDT confidence legend
@@ -730,4 +724,52 @@ a {
   .viewer-section { padding: 16px; }
   .metadata-table th { width: 38%; }
   .metadata-table td, .metadata-table th { padding: 10px; overflow-wrap: anywhere; }
+}
+
+
+/* Computed RNA and family metadata: keeps the existing site table styling. */
+.computed-metadata .metadata-table { table-layout: fixed; }
+.computed-metadata .metadata-table th:first-child { width: 52%; }
+.computed-metadata .metadata-table thead th {
+  width: auto;
+  color: var(--text);
+  background: #f8fafc;
+}
+.computed-metadata .metadata-table thead th:nth-child(2) { color: #1d4ed8; }
+.computed-metadata .metadata-table thead th:nth-child(3) { color: #92400e; }
+.computed-metadata .metadata-table td {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.computed-metadata .metadata-note {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+.computed-metadata .rna-metadata-id {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  margin: 12px 0 16px;
+}
+.computed-metadata .rna-metadata-detail {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.computed-metadata .rna-metadata-detail summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.computed-metadata .rna-metadata-detail[open] summary { margin-bottom: 12px; }
+@media (max-width: 600px) {
+  .computed-metadata { padding: 16px; }
+  .computed-metadata .metadata-table th:first-child { width: 46%; }
+  .computed-metadata .metadata-table th,
+  .computed-metadata .metadata-table td { padding: 9px 5px; font-size: 12px; }
+  .computed-metadata .rna-metadata-detail { padding: 10px 8px; }
 }

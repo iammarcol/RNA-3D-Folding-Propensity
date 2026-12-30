@@ -48,9 +48,19 @@ function renderModels() {
     title.textContent = model.rfam_id;
     const meta = document.createElement("div");
     meta.className = "card-meta";
-    addMetric(meta, "AF3 reference pTM", model.ptm);
-    addMetric(meta, "AF3 reference TM-similarity", model.tm_similarity);
-    addMetric(meta, "AF3 reference length", model.length, " nt");
+    addMetric(meta, "AF3 representatives", model.af3_models);
+    addMetric(meta, "Nucleo representatives", model.nucleo_models);
+    addMetric(meta, "Mol1 representatives", model.mol1_models);
+    addMetric(meta, "Boltz2 representatives", model.boltz2_models);
+    addMetric(meta, "OpenDDE v2 representatives", model.opendde_v2_models);
+    for (const [label, value] of [
+      ["AF3 mean pTM", model.af3_ptm_mean],
+      ["Nucleo mean pTM", model.nucleo_ptm_mean],
+      ["Mol1 mean pTM (seed 1)", model.mol1_ptm_mean],
+      ["Boltz2 mean pTM (seed 1)", model.boltz2_ptm_mean],
+      ["OpenDDE v2 mean pTM (seed 1)", model.opendde_v2_ptm_mean],
+      ["Mean AF3–Nucleo TM-score", model.af3_nucleo_tm_mean]
+    ]) if (typeof value === "number" && Number.isFinite(value)) addMetric(meta, label, value.toFixed(3));
     card.append(title, meta);
     cards.append(card);
   });

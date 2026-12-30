@@ -1,0 +1,24 @@
+{{ define "main" }}
+<section class="page-header">
+  <h1>RNA Models</h1>
+  <p>Browse all available Rfam-family RNA model entries.</p>
+</section>
+<section class="model-sort-section">
+  <div class="sort-controls">
+    <label for="sortMetric">Sort by</label>
+    <select id="sortMetric">
+      <option value="rfam_id" selected>Rfam family</option>
+      <option value="ptm">AF3 reference pTM</option>
+      <option value="tm_similarity">AF3 reference TM-similarity</option>
+      <option value="length">AF3 reference length</option>
+    </select>
+    <select id="sortDirection">
+      <option value="desc">Decreasing</option>
+      <option value="asc" selected>Increasing</option>
+    </select>
+  </div>
+  <p id="modelCount" class="model-count"></p>
+</section>
+<section id="modelGrid" class="model-grid"></section>
+<script src="{{ "js/models-list.js" | relURL }}?v=metadata-1"></script>
+{{ end }}

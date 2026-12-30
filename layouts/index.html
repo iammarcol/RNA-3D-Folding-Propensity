@@ -1,19 +1,16 @@
 {{ define "main" }}
-
 <section class="hero">
   <div>
     <p class="eyebrow">Rfam family models</p>
-    <h1>3D folding propensity</h1>
+    <h1>RNA Model Explorer</h1>
     <p class="hero-text">
-      Search for an Rfam family, open the model page,
-      and inspect the predicted RNA structure and its 3D folding propensity score.
+      Search for an Rfam family, explore predicted RNA structures from AlphaFold 3, Nucleo, Mol1, Boltz2 and OpenDDE v2,
+      and compare model confidence and structural conservation.
     </p>
   </div>
 </section>
-
 <section class="search-section">
   <h2>Search models</h2>
-
   <div class="search-box">
     <input
       id="searchInput"
@@ -22,10 +19,7 @@
       autocomplete="off"
     >
   </div>
-
   <div id="searchResults" class="search-results"></div>
 </section>
-
-<script src="/js/search.js"></script>
-
+<script src="{{ "js/search.js" | relURL }}?v=five-methods-1"></script>
 {{ end }}
